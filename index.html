@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c12">
+  <title>RAJPUT: NIGHTFALL — Arena of Kings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
+  </script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="arena" aria-label="3D night castle fighting arena"></canvas>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div class="topline"><span class="brand-mark">R</span><span>RAJPUT <i>·</i> NIGHTFALL</span><span class="season">ARENA OF KINGS <b>✦</b></span></div>
+
+    <section class="intro" id="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span> THE KINGDOMS ARE AT WAR</p>
+        <h1>Legends are<br><em>forged at night.</em></h1>
+        <p class="subcopy">Enter the ancient fort. Choose your warrior, steel, and battleground. Only one leaves with the crown.</p>
+      </div>
+      <div class="setup-card">
+        <div class="setup-heading"><span>01 — CHOOSE YOUR WARRIOR</span><span class="tiny-rule"></span></div>
+        <div class="character-picks" id="character-picks">
+          <button class="pick active" data-character="veer"><span class="portrait portrait-veer"><i>⚔</i></span><span><b>VEER SINGH</b><small>THE WARDEN · BALANCED</small></span><span class="pick-mark">✦</span></button>
+          <button class="pick" data-character="tara"><span class="portrait portrait-tara"><i>☼</i></span><span><b>TARA DEVI</b><small>THE FALCON · AGILE</small></span><span class="pick-mark">✦</span></button>
+          <button class="pick" data-character="arjun"><span class="portrait portrait-arjun"><i>♜</i></span><span><b>ARJUN RATHORE</b><small>THE IRON WALL · POWER</small></span><span class="pick-mark">✦</span></button>
+        </div>
+        <div class="setup-row">
+          <div class="setup-heading"><span>02 — YOUR WEAPON</span></div>
+          <div class="weapon-picks" id="weapon-picks">
+            <button class="weapon active" data-weapon="talwar"><span>⚔</span><b>TALWAR</b><small>QUICK · MEDIUM</small></button>
+            <button class="weapon" data-weapon="spear"><span>⟋</span><b>SPEAR</b><small>REACH · SLOW</small></button>
+            <button class="weapon" data-weapon="gada"><span>✦</span><b>GADA</b><small>HEAVY · POWER</small></button>
+          </div>
+        </div>
+        <div class="setup-row arena-row">
+          <div class="setup-heading"><span>03 — BATTLEFIELD</span><span class="arena-count">03 ARENAS</span></div>
+          <div class="arena-picks" id="arena-picks">
+            <button class="arena-pick active" data-arena="amber"><span class="arena-chip amber"></span><span><b>AMBER FORT</b><small>RAJASTHAN · 1573</small></span><span class="arrow">↗</span></button>
+            <button class="arena-pick" data-arena="moon"><span class="arena-chip moon"></span><span><b>MOON GATE</b><small>MEWAR · 1612</small></span><span class="arrow">↗</span></button>
+            <button class="arena-pick" data-arena="blue"><span class="arena-chip blue"></span><span><b>BLUE PALACE</b><small>JAIPUR · 1727</small></span><span class="arrow">↗</span></button>
+          </div>
+        </div>
+        <button id="enter-arena" class="enter-button"><span>ENTER THE ARENA</span><b>→</b></button>
+        <p class="disclaimer">FICTIONAL HISTORICAL FANTASY · SOLO DUEL</p>
+      </div>
+      <div class="intro-bottom"><span>⚑ &nbsp;NORTH INDIA, 16TH CENTURY</span><span>DRAG TO ORBIT <b>·</b> SCROLL TO ZOOM</span></div>
+    </section>
+
+    <section class="hud hidden" id="hud">
+      <div class="hud-top">
+        <div class="fighter-card player-card"><div class="fighter-icon" id="player-icon">V</div><div class="fighter-info"><span class="fighter-label">THE WARDEN <i>·</i> YOU</span><strong id="player-name">VEER SINGH</strong><div class="health-track"><span id="player-health"></span></div><div class="health-caption"><span>VITALITY</span><b id="player-health-text">100</b></div></div></div>
+        <div class="round"><small>FORTRESS DUEL</small><strong id="round-title">ROUND I</strong><div><i></i><i></i><i></i></div></div>
+        <div class="fighter-card enemy-card"><div class="fighter-info"><span class="fighter-label">THE RIVAL <i>·</i> CPU</span><strong id="enemy-name">RAANA KESAR</strong><div class="health-track"><span id="enemy-health"></span></div><div class="health-caption"><span>VITALITY</span><b id="enemy-health-text">100</b></div></div><div class="fighter-icon enemy-icon">R</div></div>
+      </div>
+      <div class="hud-bottom"><div class="weapon-badge"><span id="weapon-icon">⚔</span><span><small>WIELDING</small><b id="weapon-label">TALWAR</b></span></div><div class="combat-tip" id="combat-tip">A clean opening. Make your move.</div><button id="pause-button" class="pause-button" aria-label="Pause">Ⅱ</button></div>
+      <div class="mobile-controls" id="mobile-controls"><div class="move-pad"><button data-control="left">◀</button><button data-control="right">▶</button></div><div class="action-pad"><button data-control="block" class="block-control">GUARD</button><button data-control="dodge" class="dodge-control">DODGE</button><button data-control="attack" class="attack-control">STRIKE</button></div></div>
+    </section>
+
+    <section class="overlay hidden" id="pause-overlay"><div class="result-card"><p class="eyebrow">A MOMENT OF CALM</p><h2>Battle <em>paused.</em></h2><p>Catch your breath, warrior.</p><button class="enter-button" id="resume-button"><span>RETURN TO BATTLE</span><b>→</b></button><button class="text-button" id="leave-button">RETURN TO THE COURTYARD</button></div></section>
+    <section class="overlay hidden" id="result-overlay"><div class="result-card"><p class="eyebrow" id="result-kicker">THE DUEL IS DECIDED</p><h2 id="result-title">Victory <em>is yours.</em></h2><p id="result-copy">The fortress remembers your name.</p><div class="result-stats"><span><small>DUEL TIME</small><b id="duel-time">00:00</b></span><span><small>ARENA</small><b id="result-arena">AMBER FORT</b></span></div><button class="enter-button" id="rematch-button"><span>FIGHT AGAIN</span><b>↻</b></button><button class="text-button" id="loadout-button">CHANGE YOUR LOADOUT</button></div></section>
+
+    <div class="loading" id="loading"><div class="loading-mark">R</div><span>THE GATES ARE OPENING</span><i></i></div>
+    <div class="toast" id="toast"></div>
+    <div class="sound-toggle" id="sound-toggle" title="Toggle sound">♪</div>
+  </main>
+</body>
+</html>
