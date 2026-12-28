@@ -10,10 +10,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.18;
+renderer.setClearColor(0x11151e, 1);
 const camera = new THREE.PerspectiveCamera(43, window.innerWidth / window.innerHeight, 0.1, 120);
 const clock = new THREE.Clock();
-scene.fog = new THREE.FogExp2(0x11151e, 0.027);
+scene.fog = new THREE.FogExp2(0x11151e, 0.021);
 scene.background = new THREE.Color(0x11151e);
 
 const mats = {};
@@ -22,9 +23,9 @@ function mat(name, color, roughness = .72, metalness = 0, extra = {}) {
   return mats[name];
 }
 const stone = mat('stone', 0x4d4647), stoneLight = mat('stoneLight', 0x71605a), stoneDark = mat('stoneDark', 0x27282f), floorMat = mat('floor', 0x55463c, .86), gold = mat('gold', 0xd8a54e, .35, .72), goldLight = mat('goldLight', 0xf0cd7a, .3, .62), leather = mat('leather', 0x5c3024), skin = mat('skin', 0xa86847), darkSkin = mat('darkSkin', 0x75442f), cloth = mat('cloth', 0x8e292b), tealCloth = mat('tealCloth', 0x276d68), blueCloth = mat('blueCloth', 0x344c79), ivory = mat('ivory', 0xd7c9a9), steel = mat('steel', 0x89949c, .28, .8), steelDark = mat('steelDark', 0x343b43, .32, .75), redGlow = new THREE.MeshBasicMaterial({ color: 0xff5238 });
-scene.add(new THREE.HemisphereLight(0x7d91b3, 0x211715, 1.45));
-const moonLight = new THREE.DirectionalLight(0xa6c8ff, 2.45); moonLight.position.set(-5, 11, 6); moonLight.castShadow = true; moonLight.shadow.mapSize.set(1024, 1024); moonLight.shadow.camera.left = -12; moonLight.shadow.camera.right = 12; moonLight.shadow.camera.top = 12; moonLight.shadow.camera.bottom = -12; moonLight.shadow.bias = -.001; scene.add(moonLight);
-const warmFill = new THREE.PointLight(0xff9a53, 26, 13, 2); warmFill.position.set(1, 3.2, 1); scene.add(warmFill);
+scene.add(new THREE.HemisphereLight(0x99b1d1, 0x251915, 1.75));
+const moonLight = new THREE.DirectionalLight(0xb7cef4, 3.1); moonLight.position.set(-5, 13, 7); moonLight.castShadow = true; moonLight.shadow.mapSize.set(2048, 2048); moonLight.shadow.camera.left = -13; moonLight.shadow.camera.right = 13; moonLight.shadow.camera.top = 13; moonLight.shadow.camera.bottom = -13; moonLight.shadow.bias = -.00015; moonLight.shadow.normalBias = .018; scene.add(moonLight);
+const warmFill = new THREE.PointLight(0xff9a53, 38, 16, 2); warmFill.position.set(1, 3.2, 1); scene.add(warmFill);
 const stage = new THREE.Group(); scene.add(stage);
 let arenaKey = 'amber', fighters = [], selectedCharacter = 'veer', selectedWeapon = 'talwar', gameStarted = false, paused = false, gameOver = false, elapsed = 0, shake = 0, soundOn = true, audioContext = null;
 let particleGroup = new THREE.Group(); scene.add(particleGroup);
@@ -51,7 +52,7 @@ function cylinder(parent, rt, rb, h, material, pos, seg = 12, rotation) {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material); mesh.position.set(...pos); if (rotation) mesh.rotation.set(...rotation); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
 }
 function makeFloor() {
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 12.2, .5, 64), floorMat); floor.position.y = -.36; floor.receiveShadow = true; floor.castShadow = true; stage.add(floor);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 12.2, .5, 96), floorMat); floor.position.y = -.36; floor.receiveShadow = true; floor.castShadow = true; stage.add(floor);
   const inset = new THREE.Mesh(new THREE.CylinderGeometry(8.7, 8.7, .035, 64), mat('inset', 0x594a41, .5)); inset.position.y = -.09; inset.receiveShadow = true; stage.add(inset);
   const edge = new THREE.Mesh(new THREE.TorusGeometry(8.45, .045, 8, 96), gold); edge.rotation.x = Math.PI / 2; edge.position.y = -.06; stage.add(edge);
   for (let r = 0; r < 2; r++) {
@@ -171,14 +172,29 @@ function buildFighter(character, weaponType, isPlayer) {
     const medallion = new THREE.Mesh(new THREE.OctahedronGeometry(.14), data.trim); medallion.position.set(side * .44, 2.28, -.21); medallion.scale.set(1, .55, .28); body.add(medallion);
   }
   const neck = cylinder(body, .14, .16, .22, data.skin, [0, 2.36, 0]);
-  const head = sphere(body, .29, data.skin, [0, 2.65, 0], [.88, 1.08, .82], 20);
-  sphere(body, .32, data.color, [0, 2.9, .02], [1, .48, .95], 16);
-  const turbanBand = new THREE.Mesh(new THREE.TorusGeometry(.24, .055, 8, 18), data.trim); turbanBand.position.set(0, 2.9, 0); body.add(turbanBand);
-  sphere(body, .09, goldLight, [0, 3.04, -.16], [1, 1.15, .55], 12);
+  const head = sphere(body, .29, data.skin, [0, 2.65, 0], [.88, 1.08, .82], 28);
+  // Subtle modeled facial features give the figures distinct, readable silhouettes.
+  sphere(body, .047, mat(`nose_${character}`, 0x8d4f39, .62), [0, 2.63, -.275], [.75, 1.25, .7], 12);
+  box(body, [.22, .018, .025], mat(`mouth_${character}`, 0x542a27), [0, 2.48, -.247]);
+  sphere(body, .034, mat(`brow_${character}`, 0x241713), [0, 2.81, -.245], [1.5, .48, .6], 10);
+  for (let side of [-1, 1]) {
+    sphere(body, .038, mat(`ear_${character}`, 0x9b6248), [side * .263, 2.66, -.02], [.45, 1, .7], 12);
+  }
+  for (let side of [-1, 1]) {
+    const eyelid = sphere(body, .055, mat(`eyeWhite_${character}`, 0xd8c8b3), [side * .105, 2.68, -.25], [1.15, .7, .38], 12);
+    eyelid.rotation.z = side * .08;
+    sphere(body, .026, mat(`pupil_${character}`, 0x171314), [side * .105, 2.68, -.287], [1, 1, .55], 10);
+  }
+  const turbanBase = sphere(body, .34, data.color, [0, 2.94, .015], [1, .48, .98], 24);
+  for (let i = 0; i < 5; i++) {
+    const wrap = new THREE.Mesh(new THREE.TorusGeometry(.255 - i * .012, .035, 8, 24), i % 2 ? data.color : data.trim);
+    wrap.position.set(0, 2.91 + i * .055, -.01); wrap.scale.z = .76; wrap.rotation.x = -.08 + i * .025; body.add(wrap);
+  }
+  const turbanBand = new THREE.Mesh(new THREE.TorusGeometry(.25, .052, 8, 20), data.trim); turbanBand.position.set(0, 2.91, -.02); body.add(turbanBand);
+  sphere(body, .09, goldLight, [0, 3.08, -.16], [1, 1.15, .55], 12);
   sphere(body, .055, new THREE.MeshBasicMaterial({ color: 0x85d4d0 }), [0, 3.11, -.185], [1, 1, .6], 10);
   for (let side of [-1, 1]) {
-    sphere(body, .032, mat(`eye_${character}`, 0x1b1512), [side * .105, 2.67, -.235], [1, .8, .45], 10);
-    box(body, [.12, .035, .035], data.trim, [side * .105, 2.73, -.246]);
+    box(body, [.13, .035, .035], mat(`browLine_${character}`, 0x241713), [side * .105, 2.75, -.246]);
   }
   const sash = box(body, [.11, .77, .05], data.trim, [.24, 1.94, -.325]); sash.rotation.z = -.34;
   const arms = [], legs = [];
